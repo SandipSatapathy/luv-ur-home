@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUV UR Home | Houston's Elite Service Network</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Framer Motion-like entrance animations via CSS -->
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --accent: #3b82f6;
+            --text-main: #0f172a;
+            --glass: rgba(255, 255, 255, 0.7);
+            --mesh-1: #3b82f6;
+            --mesh-2: #8b5cf6;
+        }
+
+        .theme-morning {
+            --primary: #f59e0b; --accent: #d97706; --text-main: #451a03; --glass: rgba(255, 253, 240, 0.75);
+            --mesh-1: #fef3c7; --mesh-2: #fde68a;
+        }
+        .theme-afternoon {
+            --primary: #0ea5e9; --accent: #0284c7; --text-main: #0c4a6e; --glass: rgba(240, 249, 255, 0.75);
+            --mesh-1: #bae6fd; --mesh-2: #7dd3fc;
+        }
+        .theme-evening {
+            --primary: #ec4899; --accent: #f472b6; --text-main: #f5f3ff; --glass: rgba(30, 10, 60, 0.4);
+            --mesh-1: #4c1d95; --mesh-2: #831843;
+        }
+        .theme-night {
+            --primary: #6366f1; --accent: #818cf8; --text-main: #f1f5f9; --glass: rgba(10, 15, 30, 0.5);
+            --mesh-1: #020617; --mesh-2: #1e1b4b;
+        }
+
+        body {
+            background-color: var(--mesh-1);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background 1.5s ease-in-out, color 0.5s ease;
+            overflow-x: hidden;
+        }
+
+        /* Animated Mesh Background */
+        .mesh-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            background: radial-gradient(at 0% 0%, var(--mesh-1) 0%, transparent 50%),
+                        radial-gradient(at 100% 0%, var(--mesh-2) 0%, transparent 50%),
+                        radial-gradient(at 100% 100%, var(--mesh-1) 0%, transparent 50%),
+                        radial-gradient(at 0% 100%, var(--mesh-2) 0%, transparent 50%);
+            filter: blur(80px);
+            opacity: 0.6;
+            animation: meshMove 20s infinite alternate;
+        }
+
+        @keyframes meshMove {
+            0% { transform: scale(1) translate(0, 0); }
+            100% { transform: scale(1.2) translate(5%, 5%); }
+        }
+
+        .cursive { font-family: 'Dancing Script', cursive; }
+
+        .glass {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .glass-dark {
+            background: rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.2, 1, 0.3, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        .btn-extreme {
+            position: relative; overflow: hidden; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--accent); color: white;
+        }
+        .btn-extreme:hover { transform: scale(1.05) translateY(-3px); box-shadow: 0 20px 40px -10px rgba(0,0,0,0.3); }
+        .btn-extreme::after {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: rotate(45deg); transition: 0.6s; left: -150%;
+        }
+        .btn-extreme:hover::after { left: 100%; }
+
+        .step-hidden { display: none; }
+        .progress-line { height: 2px; background: currentColor; opacity: 0.1; position: relative; }
+        .progress-line-fill { position: absolute; left: 0; top: 0; height: 100%; background: var(--accent); transition: width 0.5s ease; }
+
+        input, select, textarea {
+            background: rgba(255,255,255,0.05) !important;
+            border: 1px solid rgba(255,255,255,0.2) !important;
+            backdrop-filter: blur(5px);
+            color: inherit !important;
+        }
+        input:focus, select:focus { border-color: var(--accent) !important; ring: 2px var(--accent); }
+
+        .floating { animation: float 6s ease-in-out infinite; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; opacity: 0.5; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="mesh-bg"></div>
+
+    <!-- Live Toast Notification (Mock) -->
+    <div id="live-toast" class="fixed bottom-6 left-6 z-[100] glass px-4 py-3 rounded-2xl shadow-2xl flex items-center space-x-3 translate-y-32 transition-transform duration-500">
+        <div class="w-2 h-2 rounded-full bg-green-500 animate-ping"></div>
+        <p class="text-xs font-bold uppercase tracking-tighter opacity-80" id="toast-text">New Request: Roofer in The Heights</p>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass px-6 py-4 mx-4 my-4 rounded-3xl transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3 group cursor-pointer">
+                <div class="p-2 rounded-xl bg-current text-white flex items-center justify-center transition-transform group-hover:rotate-12" style="background-color: var(--accent)">
+                    <i data-lucide="heart" class="w-5 h-5 fill-white"></i>
+                </div>
+                <span class="text-2xl font-black tracking-tighter">LUV UR Home</span>
+            </div>
+            <div class="hidden lg:flex items-center space-x-10 text-[10px] font-black uppercase tracking-[0.2em] opacity-60">
+                <a href="#why" class="hover:opacity-100 hover:text-blue-500 transition-all">The Network</a>
+                <a href="#services" class="hover:opacity-100 hover:text-blue-500 transition-all">Services</a>
+                <a href="#how" class="hover:opacity-100 hover:text-blue-500 transition-all">Process</a>
+            </div>
+            <a href="#booking" class="btn-extreme px-6 py-2.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-lg">
+                Book Expert
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="min-h-screen flex items-center pt-20 px-6 relative">
+        <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-20 items-center">
+            <div class="reveal">
+                <div class="inline-flex items-center space-x-2 px-4 py-2 rounded-full glass-dark text-[10px] font-bold uppercase tracking-widest mb-8">
+                    <i data-lucide="map-pin" class="w-3 h-3 text-red-500"></i>
+                    <span>Houston, Texas Exclusive</span>
+                </div>
+                <h1 class="text-6xl lg:text-8xl font-black leading-[0.9] mb-8 tracking-tighter">
+                    Love your <br> 
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-500" style="background-image: linear-gradient(to right, var(--accent), var(--primary))">Space again.</span>
+                </h1>
+                <p class="text-xl opacity-70 mb-12 max-w-lg leading-relaxed font-medium" id="time-greeting">
+                    Connect with Houston's elite home service network. No spam, just hand-picked experts.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-6">
+                    <a href="#booking" class="btn-extreme px-10 py-5 rounded-[2rem] font-black text-lg flex items-center justify-center space-x-3 group">
+                        <span>Get Started Now</span>
+                        <i data-lucide="arrow-right" class="w-6 h-6 group-hover:translate-x-2 transition-transform"></i>
+                    </a>
+                    <div class="flex -space-x-3 items-center">
+                        <img src="https://i.pravatar.cc/100?u=1" class="w-12 h-12 rounded-full border-4 border-white/20 object-cover">
+                        <img src="https://i.pravatar.cc/100?u=2" class="w-12 h-12 rounded-full border-4 border-white/20 object-cover">
+                        <img src="https://i.pravatar.cc/100?u=3" class="w-12 h-12 rounded-full border-4 border-white/20 object-cover">
+                        <div class="pl-6 text-xs font-bold opacity-60">500+ Houston Homeowners Served</div>
+                    </div>
+                </div>
+            </div>
+            <div class="relative reveal" style="transition-delay: 0.2s">
+                <div class="floating rounded-[3rem] overflow-hidden shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)] border border-white/10 relative group">
+                    <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=1200" alt="Houston Luxury Home" class="w-full h-[600px] object-cover transition-transform duration-700 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-12 left-12 right-12">
+                        <div class="cursive text-5xl text-white mb-4">Houston</div>
+                        <div class="flex items-center space-x-4">
+                            <div class="h-px flex-1 bg-white/20"></div>
+                            <span class="text-white/60 text-[10px] font-bold uppercase tracking-[0.3em]">Quality Assured</span>
+                            <div class="h-px flex-1 bg-white/20"></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Glass Detail Card -->
+                <div class="absolute -bottom-10 -left-10 glass p-8 rounded-3xl shadow-2xl max-w-[250px] hidden lg:block">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center text-green-500">
+                            <i data-lucide="shield-check" class="w-6 h-6"></i>
+                        </div>
+                        <span class="font-bold text-sm">Verified Network</span>
+                    </div>
+                    <p class="text-xs opacity-60 font-medium leading-relaxed">Every professional in our network is personally vetted for Houston excellence.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Us (Extreme Visuals) -->
+    <section id="why" class="py-32 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid lg:grid-cols-3 gap-12">
+                <div class="reveal">
+                    <h2 class="text-4xl lg:text-5xl font-black mb-6 leading-tight">The Anti-Spam Revolution.</h2>
+                    <p class="text-lg opacity-60 leading-relaxed">Tired of getting 40 calls a day? We protect your data. Your info only goes to the pro who can solve your problem.</p>
+                </div>
+                <div class="lg:col-span-2 grid sm:grid-cols-2 gap-8">
+                    <div class="glass p-10 rounded-[2.5rem] reveal" style="transition-delay: 0.1s">
+                        <i data-lucide="zap" class="w-12 h-12 mb-6" style="color: var(--accent)"></i>
+                        <h4 class="text-2xl font-bold mb-4">48-Hour Response</h4>
+                        <p class="opacity-60 font-medium">We value your time. Our pros guarantee a callback or booking within two business days. Period.</p>
+                    </div>
+                    <div class="glass p-10 rounded-[2.5rem] reveal" style="transition-delay: 0.2s">
+                        <i data-lucide="lock" class="w-12 h-12 mb-6" style="color: var(--accent)"></i>
+                        <h4 class="text-2xl font-bold mb-4">Encrypted Network</h4>
+                        <p class="opacity-60 font-medium">Your data stays within LUV UR Home. We never sell leads to third-party databases.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detailed Booking (The Core Interaction) -->
+    <section id="booking" class="py-32 px-6">
+        <div class="max-w-4xl mx-auto">
+            <div class="glass rounded-[3.5rem] p-8 sm:p-16 relative overflow-hidden shadow-[-40px_40px_80px_-20px_rgba(0,0,0,0.2)]">
+                
+                <!-- Progress Header -->
+                <div class="mb-16">
+                    <div class="flex justify-between items-center mb-6 px-2">
+                        <span class="text-[10px] font-black uppercase tracking-widest opacity-40">Step 01 / Category</span>
+                        <span class="text-[10px] font-black uppercase tracking-widest opacity-40" id="step-label">Identify Need</span>
+                    </div>
+                    <div class="progress-line rounded-full overflow-hidden">
+                        <div id="progress-fill" class="progress-line-fill" style="width: 33%"></div>
+                    </div>
+                </div>
+
+                <!-- Step 1: Services Grid (Interactive) -->
+                <div id="step-1" class="reveal active">
+                    <h2 class="text-3xl sm:text-5xl font-black mb-10 tracking-tight leading-tight">What needs attention in your home?</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[400px] overflow-y-auto no-scrollbar pr-2 mb-10" id="services-grid">
+                        <!-- JS Injected Grid -->
+                    </div>
+                    <button onclick="goToStep(2)" id="btn-to-step-2" disabled class="w-full py-6 rounded-3xl bg-current text-white font-black text-xl flex items-center justify-center space-x-3 btn-extreme opacity-20 cursor-not-allowed" style="background-color: var(--accent)">
+                        <span>Continue</span>
+                        <i data-lucide="chevron-right" class="w-6 h-6"></i>
+                    </button>
+                </div>
+
+                <!-- Step 2: Information Form (Premium Inputs) -->
+                <div id="step-2" class="step-hidden">
+                    <h2 class="text-3xl sm:text-4xl font-black mb-4 tracking-tight">Tell us about yourself.</h2>
+                    <p class="text-sm opacity-60 mb-10">Requesting: <span id="display-category" class="font-black text-blue-500"></span></p>
+                    
+                    <form id="lead-form" class="space-y-6">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-black uppercase tracking-widest ml-1 opacity-40">First Name*</label>
+                                <input type="text" id="firstName" required class="w-full p-5 rounded-2xl outline-none transition-all text-lg" placeholder="John">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-black uppercase tracking-widest ml-1 opacity-40">Last Name*</label>
+                                <input type="text" id="lastName" required class="w-full p-5 rounded-2xl outline-none transition-all text-lg" placeholder="Doe">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-black uppercase tracking-widest ml-1 opacity-40">Phone*</label>
+                                <input type="tel" id="phone" required class="w-full p-5 rounded-2xl outline-none transition-all text-lg" placeholder="(713) 000-0000">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-black uppercase tracking-widest ml-1 opacity-40">Email*</label>
+                                <input type="email" id="email" required class="w-full p-5 rounded-2xl outline-none transition-all text-lg" placeholder="john@houston.com">
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest ml-1 opacity-40">Service Address</label>
+                            <input type="text" id="address" class="w-full p-5 rounded-2xl outline-none transition-all text-lg" placeholder="123 Space City Dr, Houston">
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest ml-1 opacity-40">The Mission</label>
+                            <textarea id="message" rows="4" class="w-full p-5 rounded-2xl outline-none transition-all text-lg resize-none" placeholder="Describe the problem or solution UR looking for..."></textarea>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-4 pt-6">
+                            <button type="button" onclick="goToStep(1)" class="w-full sm:w-1/3 py-5 rounded-2xl font-bold bg-white/5 border border-white/10 hover:bg-white/10 transition-all text-sm uppercase tracking-widest">Back</button>
+                            <button type="submit" class="w-full sm:w-2/3 py-5 rounded-2xl text-white font-black text-xl btn-extreme shadow-2xl flex items-center justify-center space-x-3">
+                                <span>Lock In Request</span>
+                                <i data-lucide="send" class="w-6 h-6"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Step 3: Extreme Thank You -->
+                <div id="step-3" class="step-hidden text-center">
+                    <div class="relative mb-12 rounded-[2.5rem] overflow-hidden aspect-video bg-black shadow-2xl group cursor-pointer">
+                        <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=1200" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-1000">
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-white p-6 z-10">
+                            <div class="w-24 h-24 rounded-full bg-white/10 backdrop-blur-xl border border-white/30 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                <i data-lucide="play" class="w-10 h-10 fill-white"></i>
+                            </div>
+                            <h4 class="text-2xl font-black mb-2">Message from the Owner</h4>
+                            <p class="text-sm opacity-80 uppercase tracking-[0.3em] font-bold">Thank You Video</p>
+                        </div>
+                    </div>
+                    
+                    <h2 class="text-4xl sm:text-6xl font-black mb-8 leading-tight tracking-tighter">Your home's journey starts here.</h2>
+                    
+                    <div class="text-left space-y-8 max-w-2xl mx-auto">
+                        <div class="p-8 rounded-[2rem] glass-dark border-blue-500/20">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <div class="p-3 rounded-xl bg-blue-500/20 text-blue-500"><i data-lucide="clock" class="w-6 h-6"></i></div>
+                                <h5 class="text-xl font-bold">The 48-Hour Guarantee</h5>
+                            </div>
+                            <p class="opacity-70 leading-relaxed">Now that you've trusted us, it's time for our team to work. In the next 48 hours or less, our hand-picked professionals will book a time to give your home the solution it needs.</p>
+                        </div>
+                        
+                        <div class="p-8 rounded-[2rem] bg-gradient-to-br from-green-500/10 to-emerald-500/10 border border-green-500/20">
+                            <div class="flex items-center space-x-2 mb-2 text-green-500">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                                <span class="text-xs font-black uppercase tracking-widest">Privacy Secured</span>
+                            </div>
+                            <p class="text-sm font-medium opacity-80">Your information will never leave this network! The days of filling out a Facebook form and getting 30 calls a day for 30 days are done!</p>
+                        </div>
+                    </div>
+
+                    <button onclick="location.reload()" class="mt-16 px-10 py-4 rounded-full border border-current text-xs font-black uppercase tracking-widest opacity-40 hover:opacity-100 transition-all">
+                        Back to Main
+                    </button>
+                </div>
+
+                <!-- Houston cursive watermark -->
+                <div class="absolute bottom-10 right-12 cursive text-6xl opacity-10 pointer-events-none select-none">
+                    Houston
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detailed Footer -->
+    <footer class="py-24 px-6 relative z-10 border-t border-white/10">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-4 gap-16">
+            <div class="md:col-span-2">
+                <div class="flex items-center space-x-3 mb-8">
+                    <div class="p-2 rounded-xl bg-current text-white flex items-center justify-center" style="background-color: var(--accent)">
+                        <i data-lucide="heart" class="w-5 h-5 fill-white"></i>
+                    </div>
+                    <span class="text-3xl font-black tracking-tighter">LUV UR Home</span>
+                </div>
+                <p class="max-w-sm text-lg opacity-60 leading-relaxed font-medium mb-10">
+                    The elite standard for Houston homeowners. We hand-select our partners to ensure your home gets the care it deserves.
+                </p>
+                <div class="flex space-x-4">
+                    <a href="#" class="w-12 h-12 glass rounded-2xl flex items-center justify-center hover:scale-110 transition-transform"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                    <a href="#" class="w-12 h-12 glass rounded-2xl flex items-center justify-center hover:scale-110 transition-transform"><i data-lucide="facebook" class="w-5 h-5"></i></a>
+                    <a href="#" class="w-12 h-12 glass rounded-2xl flex items-center justify-center hover:scale-110 transition-transform"><i data-lucide="youtube" class="w-5 h-5"></i></a>
+                </div>
+            </div>
+            <div>
+                <h5 class="text-[10px] font-black uppercase tracking-[0.2em] mb-8 opacity-40">Categories</h5>
+                <ul class="space-y-4 text-sm font-bold opacity-60" id="footer-cats">
+                    <!-- JS Injected -->
+                </ul>
+            </div>
+            <div>
+                <h5 class="text-[10px] font-black uppercase tracking-[0.2em] mb-8 opacity-40">Network</h5>
+                <ul class="space-y-4 text-sm font-bold opacity-60">
+                    <li><a href="#" class="hover:opacity-100">Join as Pro</a></li>
+                    <li><a href="#" class="hover:opacity-100">Our Vetting Process</a></li>
+                    <li><a href="#" class="hover:opacity-100">Homeowner Rights</a></li>
+                    <li><a href="#" class="hover:opacity-100">Privacy First</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-24 pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center text-[10px] font-black uppercase tracking-widest opacity-30">
+            <p>&copy; 2024 LUV UR Home Houston. Locally Owned.</p>
+            <div class="flex space-x-8 mt-4 md:mt-0">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Use</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        const categories = [
+            "HVAC Company", "Roofer", "Plumber", "Electricians", "Bathroom/Kitchen Remodelers", 
+            "Flooring", "Painters", "Landscapers", "Gutter Installers", "Pool Builders", 
+            "Windows Installers", "Top Trusted General Contractors", "Inspectors", "Concrete", "Foundation Repair"
+        ].sort();
+
+        let selectedCategory = "";
+
+        // Populate Services Grid
+        const grid = document.getElementById('services-grid');
+        categories.forEach(cat => {
+            const btn = document.createElement('button');
+            btn.className = "service-btn text-left p-6 rounded-2xl glass-dark border border-white/5 hover:border-blue-500/50 transition-all flex items-center justify-between group";
+            btn.innerHTML = `
+                <span class="font-bold opacity-70 group-hover:opacity-100 transition-opacity">${cat}</span>
+                <div class="w-6 h-6 rounded-full border-2 border-current opacity-20 flex items-center justify-center group-hover:opacity-100 transition-all">
+                    <div class="w-2 h-2 rounded-full bg-current scale-0 transition-transform duration-300"></div>
+                </div>
+            `;
+            btn.onclick = () => selectService(cat, btn);
+            grid.appendChild(btn);
+        });
+
+        // Populate Footer
+        const footerList = document.getElementById('footer-cats');
+        categories.slice(0, 5).forEach(cat => {
+            const li = document.createElement('li');
+            li.innerHTML = `<a href="#booking" class="hover:opacity-100 transition-all">${cat}</a>`;
+            footerList.appendChild(li);
+        });
+
+        function selectService(cat, el) {
+            selectedCategory = cat;
+            document.querySelectorAll('.service-btn').forEach(b => {
+                b.classList.remove('border-blue-500', 'bg-blue-500/10');
+                b.querySelector('div div').classList.add('scale-0');
+            });
+            el.classList.add('border-blue-500', 'bg-blue-500/10');
+            el.querySelector('div div').classList.remove('scale-0');
+            
+            const btn = document.getElementById('btn-to-step-2');
+            btn.disabled = false;
+            btn.classList.remove('opacity-20', 'cursor-not-allowed');
+            document.getElementById('display-category').textContent = cat;
+        }
+
+        // Time Engine
+        function updateTheme() {
+            const hour = new Date().getHours();
+            const body = document.body;
+            const greeting = document.getElementById('time-greeting');
+            
+            body.classList.remove('theme-morning', 'theme-afternoon', 'theme-evening', 'theme-night');
+
+            if (hour >= 5 && hour < 11) {
+                body.classList.add('theme-morning');
+                greeting.textContent = "Morning sunshine. Let's make your Houston home shine today.";
+            } else if (hour >= 11 && hour < 17) {
+                body.classList.add('theme-afternoon');
+                greeting.textContent = "Good afternoon. Connecting you with the city's finest professionals.";
+            } else if (hour >= 17 && hour < 21) {
+                body.classList.add('theme-evening');
+                greeting.textContent = "Evening, Houston. We're ready to find your next home solution.";
+            } else {
+                body.classList.add('theme-night');
+                greeting.textContent = "Thinking about a home project? Start your journey tonight.";
+            }
+        }
+
+        // Stepper Engine
+        function goToStep(n) {
+            document.getElementById('step-1').classList.add('step-hidden');
+            document.getElementById('step-2').classList.add('step-hidden');
+            document.getElementById('step-3').classList.add('step-hidden');
+            
+            document.getElementById(`step-${n}`).classList.remove('step-hidden');
+            document.getElementById(`step-${n}`).classList.add('fade-in');
+
+            const fill = document.getElementById('progress-fill');
+            const label = document.getElementById('step-label');
+            
+            if(n === 1) { fill.style.width = "33%"; label.textContent = "Identify Need"; }
+            if(n === 2) { fill.style.width = "66%"; label.textContent = "Confirm Details"; }
+            if(n === 3) { fill.style.width = "100%"; label.textContent = "Success"; }
+            
+            window.scrollTo({ top: document.getElementById('booking').offsetTop - 100, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        // Scroll Reveal Engine
+        const observerOptions = { threshold: 0.1 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Mock Live Toast Engine
+        const toast = document.getElementById('live-toast');
+        const toastText = document.getElementById('toast-text');
+        const activities = [
+            "New Quote: Windows in Sugar Land",
+            "Booked: Plumber in Katy",
+            "Matched: Painter in Pearland",
+            "Verified: Electrician in Cypress",
+            "New Lead: Roofer in Kingwood"
+        ];
+
+        setInterval(() => {
+            const random = activities[Math.floor(Math.random() * activities.length)];
+            toastText.textContent = random;
+            toast.classList.remove('translate-y-32');
+            setTimeout(() => {
+                toast.classList.add('translate-y-32');
+            }, 4000);
+        }, 12000);
+
+        // Form Submit
+        document.getElementById('lead-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.innerHTML = '<i data-lucide="loader-2" class="animate-spin w-6 h-6"></i>';
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                goToStep(3);
+            }, 2000);
+        });
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if(window.scrollY > 50) {
+                nav.classList.add('mx-0', 'my-0', 'rounded-none');
+            } else {
+                nav.classList.remove('mx-0', 'my-0', 'rounded-none');
+            }
+        });
+
+        updateTheme();
+    </script>
+</body>
+</html>
